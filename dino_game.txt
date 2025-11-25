@@ -1,0 +1,69 @@
+import pygame import random
+
+pygame.init()
+
+WIDTH, HEIGHT = 800, 400 screen = pygame.display.set_mode((WIDTH,
+HEIGHT)) pygame.display.set_caption(‘Dino Game’)
+
+WHITE = (255, 255, 255) GREEN = (0, 255, 0) BLACK = (0, 0, 0) GRAY =
+(169, 169, 169)
+
+DINO_WIDTH = 40 DINO_HEIGHT = 60 dino_x = 50 dino_y = HEIGHT -
+DINO_HEIGHT - 40 dino_vel = 8 jumping = False jump_count = 10
+
+OBSTACLE_WIDTH = 20 OBSTACLE_HEIGHT = 50 obstacles = []
+
+clock = pygame.time.Clock() font = pygame.font.SysFont(“Arial”, 30)
+
+def draw_dino(x, y): pygame.draw.rect(screen, GREEN, (x, y, DINO_WIDTH,
+DINO_HEIGHT))
+
+def draw_obstacles(obstacles): for obstacle in obstacles:
+pygame.draw.rect(screen, GRAY, obstacle)
+
+def handle_jump(): global jumping, jump_count, dino_y if jumping: if
+jump_count >= -10: neg = 1 if jump_count < 0: neg = -1 dino_y -=
+(jump_count ** 2) * 0.5 * neg jump_count -= 1 else: jumping = False
+jump_count = 10
+
+def create_obstacle(): height = random.randint(20, 50)
+obstacles.append(pygame.Rect(WIDTH, HEIGHT - height - 40,
+OBSTACLE_WIDTH, height))
+
+def check_collision(dino, obstacles): for obstacle in obstacles: if
+dino.colliderect(obstacle): return True return False
+
+running = True while running: clock.tick(30)
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE and not jumping:
+                jumping = True
+
+    if random.randint(1, 100) > 98:
+        create_obstacle()
+
+    for obstacle in obstacles:
+        obstacle.x -= 10
+        if obstacle.x < 0:
+            obstacles.remove(obstacle)
+
+    handle_jump()
+
+    dino_rect = pygame.Rect(dino_x, dino_y, DINO_WIDTH, DINO_HEIGHT)
+    if check_collision(dino_rect, obstacles):
+        print("Game Over!")
+        running = False
+
+    screen.fill(WHITE)
+    draw_dino(dino_x, dino_y)
+    draw_obstacles(obstacles)
+
+    score_text = font.render(f"Score: {pygame.time.get_ticks() // 1000}", True, BLACK)
+    screen.blit(score_text, (10, 10))
+
+    pygame.display.update()
+
+pygame.quit()
